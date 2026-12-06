@@ -1,0 +1,12 @@
+# Local, never commit
+__pycache__/
+*.pyc
+.venv/
+logs/*.log
+*.ckpt
+*.pt
+*.bin
+
+# Gate authorisation is never in the repo as a live secret
+gate/auth.txt
+gate/*.key
