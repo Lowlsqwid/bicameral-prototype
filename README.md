@@ -42,7 +42,7 @@ logs/       blind logged metrics, never shown to the agents during a run
 3. Critic's power: advise only, or veto-with-reason-code? (Recommend veto)
 4. Add the v3 addendum to the design doc as-is, in part, or not yet?
 5. Which first: v3 addendum, lobe-repurposing page, or gate diagram?
-6. Rewards tuning — deferred, when off the plane.
+6. Rewards tuning — deferred, for now.
 
 ## Do not run this yet
 
