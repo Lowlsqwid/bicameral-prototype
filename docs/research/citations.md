@@ -42,9 +42,17 @@ These are fictional works, cited as the media they are. They were used to derive
 - *Warhammer 40,000* (Games Workshop). The C'tan, beings of concentrated energy given form in necrodermis bodies, and Nomos, a Void Dragon C'tan shard in *Warhammer 40,000: Rogue Trader* (Owlcat Games), who learns through nurture. Used as a reference for a being of concentrated data given form, and for teaching kindness from first principles.
 - *Portal* (Valve, 2007). GLaDOS and her personality cores. Used for the point that bolted-on morality cores do not work if they can be removed; morality has to be load-bearing.
 
+## Continual learning and sleep: the Hope architecture
+
+This is the source the operator's pseudo-sleep idea was pointing at. It was found and verified December 9, 2026, from a screenshot the operator sent. The name is Hope, not HopeAI.
+
+- Behrouz, A., Razaviyayn, M., Zhong, P., & Mirrokni, V. (2025). Nested learning: The illusion of deep learning architectures. *Advances in Neural Information Processing Systems, 38* (NeurIPS 2025). arXiv:2512.24695. https://arxiv.org/abs/2512.24695 — Introduces Nested Learning, the Continuum Memory System, and Hope, a self-modifying architecture with memory blocks updating at different frequencies. This is the architecture the operator's sleep cycle was modelled on.
+- Behrouz, A., Hashemi, F., Javanmard, A., & Mirrokni, V. (2026). Language models need sleep: Learning to self-modify and consolidate memories. arXiv:2606.03979. https://arxiv.org/abs/2606.03979 — Introduces the Sleep paradigm: memory consolidation by knowledge seeding, distilling short-term fragile memories into stable long-term knowledge, and dreaming, a self-improvement phase using reinforcement learning to generate a curriculum of synthetic data. Submitted June 2, 2026, revised July 10, 2026.
+- Behrouz, A., & Mirrokni, V. (2026, October 27). Introducing the SLEEP framework. *Google Research Blog.* Google Research's public announcement of the SLEEP framework built on Hope. The blog post is the public-facing version; the arXiv paper above is the citable source.
+- Catastrophic forgetting, the problem sleep is solving, is the standard continual-learning failure where training on new data degrades what a model already knew. The ERMM pseudo-sleep cycle in this repo is a much simpler, operator-built version of the same idea: offline backprop over conversation logs to update weights, with no distillation, no dreaming, and no continuum memory system. It is not an implementation of Hope or SLEEP, and it should not be presented as one.
+
 ## References with no verifiable published source
 
-- **HopeAI pseudo-sleep weight consolidation.** Named by the operator as an influence on the sleep / consolidation cycle. No verifiable published paper or canonical source was found for this term as of December 2026. It is listed here as an operator-supplied reference only, not as a cited publication. Do not cite it as peer-reviewed work.
 - **Brainwave chart used in discussion.** A human brain waves chart (Gamma, Beta, Alpha, Theta, Delta) supplied by the operator during discussion, December 2026. No single published source was identified for that specific chart. The frequency bands themselves are standard in neuroscience literature; the 60 Hz baseline in the design is the operator's choice (US mains frequency as a logical tick), not a claim about brain physiology.
 
 ## How this bibliography was assembled
