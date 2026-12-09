@@ -19,7 +19,7 @@ The prototype proved that two local 8B models can debate, audit code, monitor li
 
 - Pretrained weight constraints: no matter how strict the system prompts were, pretrained models reverted to baked-in training habits, such as formatting conversational answers inside markdown code blocks or inventing plausible-sounding lore when memory context was sparse.
 - State and parsing fragility: relying on regex markdown extraction (`re.findall`) and string-matched file headers caused occasional file-routing collisions, single-line string flattening (`str(code_blocks)`), and indexing bugs (`choices` vs `choices[0]`).
-- The "pseudo-sleep" ceiling: prompt engineering cannot alter a model's underlying neural weights. Achieving true HopeAI-style offline memory consolidation requires native backpropagation over custom tensor weights.
+- The "pseudo-sleep" ceiling: prompt engineering cannot alter a model's underlying neural weights. Achieving true offline memory consolidation requires native backpropagation over custom tensor weights.
 - Environment blockers: running on a Python 3.14 pre-release environment prevented pip from finding pre-compiled PyTorch CUDA wheels, and a Windows App Execution Alias intercepted the shorthand `python` command.
 
 ## Recommended next steps for migration
