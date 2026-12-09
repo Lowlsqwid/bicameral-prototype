@@ -42,6 +42,23 @@ These are fictional works, cited as the media they are. They were used to derive
 - *Warhammer 40,000* (Games Workshop). The C'tan, beings of concentrated energy given form in necrodermis bodies, and Nomos, a Void Dragon C'tan shard in *Warhammer 40,000: Rogue Trader* (Owlcat Games), who learns through nurture. Used as a reference for a being of concentrated data given form, and for teaching kindness from first principles.
 - *Portal* (Valve, 2007). GLaDOS and her personality cores. Used for the point that bolted-on morality cores do not work if they can be removed; morality has to be load-bearing.
 
+## Continual learning and sleep: the Hope architecture
+
+Referenced, not implemented exactly. The operator's pseudo-sleep idea draws on this work, and in a collegiate text that reference requires a citation even though the implementation here is not exact.
+
+- Behrouz, A., Razaviyayn, M., Zhong, P., & Mirrokni, V. (2025). Nested learning: The illusion of deep learning architectures. *Advances in Neural Information Processing Systems, 38* (NeurIPS 2025). arXiv:2512.24695. https://arxiv.org/abs/2512.24695 — Introduces Nested Learning, the Continuum Memory System, and Hope, a self-modifying architecture with memory blocks updating at different frequencies.
+- Behrouz, A., Hashemi, F., Javanmard, A., & Mirrokni, V. (2026). Language models need sleep: Learning to self-modify and consolidate memories. arXiv:2606.03979. https://arxiv.org/abs/2606.03979 — Introduces the Sleep paradigm: memory consolidation by knowledge seeding, distilling short-term fragile memories into stable long-term knowledge, and dreaming, a self-improvement phase using reinforcement learning to generate a curriculum of synthetic data. Submitted June 2, 2026, revised July 10, 2026.
+- Behrouz, A., & Mirrokni, V. (2026, October 27). Introducing the SLEEP framework. *Google Research Blog.* Google Research's public announcement of the SLEEP framework built on Hope. The blog post is the public-facing version; the arXiv paper above is the citable source.
+- The ERMM pseudo-sleep cycle in this repo is a much simpler, operator-built version of the same idea: offline backprop over conversation logs to update weights, with no distillation, no dreaming, and no continuum memory system. It is not an implementation of Hope or SLEEP, and it should not be presented as one. It is cited here because the idea is referenced, not because the code implements it.
+
+## Brainwave frequency bands
+
+Also cited here, as well as in the v3 addendum where the mechanism is used. The band names and ranges are the historically pre-defined EEG frequency bands, and the design's numbers are its own logical mapping, not an exact reproduction of any one source.
+
+- Buzsáki, G., & Draguhn, A. (2004). Neuronal oscillations in cortical networks. *Science, 304*(5679), 1926-1929. https://doi.org/10.1126/science.1099745
+- Newson, J. J., & Thiagarajan, T. C. (2019). EEG frequency bands in psychiatric disorders: a review of resting state studies. *Frontiers in Human Neuroscience, 12,* 521. https://doi.org/10.3389/fnhum.2018.00521
+- The bands are a practical shorthand, not discrete biological switches, and cutoffs vary by source (for example delta 0.5-4 Hz, theta 4-8, alpha 8-13, beta 13-30, gamma above 30). The 60 Hz baseline in this design is not a brain band at all — it is the operator's choice, a logical tick from input power, 60 times a second.
+
 ## How this bibliography was assembled
 
 December 2026, by Muse, from the design discussion, the brain graphic, and the prior ERMM code and after-action review, with each published source checked against a web search before inclusion. If a source in the design cannot be found here, it was either supplied by the operator without a citable reference, or it is a design decision of the operator's own, not a claim borrowed from the literature.
