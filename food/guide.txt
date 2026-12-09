@@ -16,8 +16,8 @@ APR - approve
 Packet format: 12 bits output + 4 bits ID. 12 bits = 4,096 possible outputs; 4 bits = 16 possible nodes.
 ID is addressing, not auth. Auth is a separate, longer key, stored in the PROM, not in the packet.
 
-When the brain needs a new code, it does NOT add it itself. It requests it via requests/ , from Ethan, the conscious outsider. Ethan approves or denies. If approved, Ethan (as gatekeeper) adds it here, with a version number and a log entry.
+When the brain needs a new code, it does NOT add it itself. It requests it via requests/ , from the operator, the conscious outsider. The operator approves or denies. If approved, the operator (as gatekeeper) adds it here, with a version number and a log entry.
 
-Feeding, Stage 1: offline, curated, user folder only. This folder Ethan can write to; the brain can read from, but cannot write to or edit. Grid maps, text puzzles, examples of good behaviour and of bad behaviour with the correct response.
+Feeding, Stage 1: offline, curated, user folder only. This folder the operator can write to; the brain can read from, but cannot write to or edit. Grid maps, text puzzles, examples of good behaviour and of bad behaviour with the correct response.
 Stage 2 (much later): filtered web, only through the critic.
 Stage 3 (only if Stage 2 works): fuller web, only after moral consensus is stable — probably never unfiltered web.

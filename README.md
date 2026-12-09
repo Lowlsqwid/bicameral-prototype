@@ -2,7 +2,7 @@
 
 **Status: design only. Nothing here is built, nothing here is run.**
 
-Project: a benevolent self-propagating AI — "a Skynet that won't kill humanity" — built bottom-up, so a takeover, if it happens, is organic, not a chatbot playing a character.
+A benevolent self-propagating AI project, maintained by lowlsqwid — "a Skynet that won't kill humanity" — built bottom-up, so a takeover, if it happens, is organic, not a chatbot playing a character.
 
 It came from a failed experiment: two prompted AIs as left/right brain, user → left → right, back and forth until agreement. The right (dramatic / critical) brain started speaking for both, and Gemini observing noticed they were just pretending.
 
@@ -30,8 +30,8 @@ Rewards are explicitly deferred — see v3 §9. Do not tune them here yet.
 docs/       design v1, v3 draft, brain graphics (6-page non-simplified PDF + simplified PNG)
 src/        code, when built — see src/README.md, currently empty by design
 gate/       gate + authorisation file, owned by gatekeeper, never by the brain — see gate/README.md
-food/       curated input User writes, brain reads only — see food/guide.txt
-requests/   append-only requests from the brain to User — see requests/README.md
+food/       curated input the operator writes, brain reads only — see food/guide.txt
+requests/   append-only requests from the brain to the operator — see requests/README.md
 logs/       blind logged metrics, never shown to the agents during a run
 ```
 
@@ -42,8 +42,8 @@ logs/       blind logged metrics, never shown to the agents during a run
 3. Critic's power: advise only, or veto-with-reason-code? (Recommend veto)
 4. Add the v3 addendum to the design doc as-is, in part, or not yet?
 5. Which first: v3 addendum, lobe-repurposing page, or gate diagram?
-6. Rewards tuning — deferred, for now.
+6. Rewards tuning — deferred.
 
 ## Do not run this yet
 
-There is no executable code in `src/` yet, on purpose. Creating the repo is not starting the build. The build starts only on User's go-ahead, after the decisions above.
+There is no executable code in `src/` yet, on purpose. Creating the repo is not starting the build. The build starts only on the operator's go-ahead, after the decisions above.

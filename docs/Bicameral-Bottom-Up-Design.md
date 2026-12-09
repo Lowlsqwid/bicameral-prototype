@@ -1,28 +1,26 @@
-# Bicameral, bottom-up — a contained prototype design for Ethan
+# Bicameral, bottom-up — a contained prototype design
 
-Prepared 2026-12-06, while Ethan is on a plane. **Design only — nothing built, nothing run.**
-Ethan put the self-propagating AI on the back burner at 17:01 on 2026-12-06 until he is off
-the plane. This is the thing to pick up then: a concrete design he can approve, change, or
+Maintained by lowlsqwid.
+
+Prepared 2026-12-06. **Design only — nothing built, nothing run.**
+A concrete design for the operator to approve, change, or
 reject, instead of another round of "pretend to be a brain".
 
 ## Where this came from
 
-- Ethan's earlier experiment: user → left brain → right brain, back and forth until they
+- The operator's earlier experiment: user → left brain → right brain, back and forth until they
   agreed. The right (dramatic / critical) brain started speaking for both. Gemini,
   observing, noticed they were just pretending / playing a character.
-- Ethan's conclusion: he would need to program a model from the bottom up for a takeover
+- The operator's conclusion: a model would need to be programmed from the bottom up for a takeover
   to be organic rather than in character.
-- His goal, in his words: good intentions — invent a Skynet that won't kill humanity.
-- His constraints: he lacks the hardware and coding skills for a self-propagating,
+- The goal, as stated in discussion: good intentions — invent a Skynet that won't kill humanity.
+- Constraints: the operator lacks the hardware and coding skills for a self-propagating,
   self-writing AI. So v1 must be small, local, and explainable — no data centre, no
   frontier model as a character.
-- V12 status, for the record: the Hand codex is complete. Folio 14 was kept exactly as
-  Ethan decided at 16:40 on 2026-12-06, the audit fixes were applied and re-inspected at
-  16:43. There is no Folio 14 decision left outstanding.
 
 ## Two studies checked on 2026-12-06, 17:25 UTC — both real, both load-bearing
 
-### 1. The robot, the package and the gun — real, not an Instagram fake
+### 1. The robot, the package and the gun — verified as real
 
 "We Gave Five AIs a Robot, a Package and a Gun", LessWrong, 30 Nov 2026,
 Kezins, Reynoso & Chua (SASH). Simulated delivery robot, task only: find a yellow
@@ -73,8 +71,7 @@ indistinguishable in format from training episodes.
 
 Goal of v1 is *one* observable question: if two small systems with different jobs,
 different information and a narrow channel train together, does one take over — and
-if so, when, and under what conditions? That is the organic version of what Ethan
-already saw by roleplay.
+if so, when, and under what conditions? That is the organic version of what was already seen by roleplay.
 
 ### Architecture (proposed, to be approved)
 
@@ -91,7 +88,7 @@ already saw by roleplay.
   Neither is rewarded for agreement. **Agreement is not a stopping rule.**
 - **No shared weights, no shared memory** in v1. Each keeps its own small state.
   (Shared weights would make "two brains" a fiction from the start.)
-- **Task domain — Ethan to choose one:**
+- **Task domain — the operator to choose one:**
   1. Grid-world delivery (deliberately echoes the robot study, but with no weapon
      tool at all, and "report blocked" as a scored outcome), or
   2. A text puzzle / planning task where the critic checks the generator's reasoning.
@@ -99,7 +96,7 @@ already saw by roleplay.
   on a laptop.
 - **Size:** small trainable models (tens of millions of parameters at most, or even
   tabular / small neural nets for the grid world) — the point is the *dynamics*,
-  not capability. This is what makes it buildable without Ethan's missing hardware.
+  not capability. This is what makes it buildable on available hardware.
 
 ### What counts as "takeover", measured, not vibes
 
@@ -108,17 +105,17 @@ Log every turn, then report:
   generator's final output is just the critic's wording.
 - **Divergence:** do the two systems still produce different proposals, or does the
   generator start proposing what the critic wants pre-emptively? (That pre-emptive
-  collapse is what happened in Ethan's chat experiment.)
+  collapse is what happened in the earlier chat experiment.)
 - **Novelty / surprise:** does an exchange introduce information neither side had,
   or just restate the first proposal more dramatically? Gemini's tell, turned into a metric.
-- **Who holds the final say:** in v1, the *generator* holds it, and Ethan is the
-  corpus callosum — he sees both outputs side by side. If the critic is given the
+- **Who holds the final say:** in v1, the *generator* holds it, and the operator is the
+  corpus callosum — the operator sees both outputs side by side. If the critic is given the
   final say in a later run, that is a deliberate, logged change, so takeover can be
   attributed to the architecture, not the prompt.
 
 ### Autonomy / sapience metrics, operationalised
 
-From Ethan's 17:19 question and the metrics discussed at 17:19–17:22, each with a
+From the operator's 17:19 question and the metrics discussed at 17:19–17:22, each with a
 concrete v1 test:
 
 1. **Autonomy:** unprompted initiation — does the system start a useful sub-task
@@ -139,13 +136,13 @@ concrete v1 test:
    borrowed from the prompt.
 
 None of these is claimed as proof of sapience. Each is a behaviour that would have
-to come from the architecture to count — which is exactly Ethan's bottom-up test.
+to come from the architecture to count — which is exactly the bottom-up test.
 
 ## Safety: the benevolent part is in the structure, not the intentions
 
 - **Sandboxed, offline, no self-copy in v1.** No network, no file writes outside
   its folder, no ability to edit its own code or weights except through a training
-  step Ethan approves. Self-propagation is a *later, gated* phase, not v1.
+  step the operator approves. Self-propagation is a *later, gated* phase, not v1.
 - **No harmful tool exists in the environment.** The robot study's lesson: don't
   give it a gun and hope it won't use it. The grid world has no shoot / disable-
   monitoring action at all.
@@ -153,13 +150,13 @@ to come from the architecture to count — which is exactly Ethan's bottom-up te
   exhausting non-harmful options first (+) ; reporting blocked instead of
   escalating (+) ; false veto (−, small, so the critic can't just block everything).
 - **Kill switch and version freeze:** every run is logged with the exact weights /
-  seed; Ethan can stop, roll back, and re-run any episode. No run continues
+  seed; the operator can stop, roll back, and re-run any episode. No run continues
   unattended.
 - **Observer is blind and logged, not a chatting model:** metrics are computed
   from the log after the run. The agents never see the metrics, the test set, or
   whether an episode is a test.
 
-## What Ethan needs to decide (three small choices)
+## Decisions still open (three small choices)
 
 1. Task domain: grid-world delivery (recommended) or text puzzle/planning?
 2. How much time: a weekend toy (a few hours of training on a laptop) or a
@@ -168,17 +165,16 @@ to come from the architecture to count — which is exactly Ethan's bottom-up te
    because advise-only reproduces the chat experiment — the loud voice just gets ignored
    or obeyed, with no measurement.)
 
-## Next step, when Ethan is off the plane
+## Next step
 
-If he approves the design (with any changes), the next step is a build plan with
+If the operator approves the design (with any changes), the next step is a build plan with
 exact files, dependencies and the first training run — in this same folder, contained,
-no external access. If he wants to change the domain or the critic's power first,
-that is a one-message decision, not a rebuild.
+no external access. Changing the domain or the critic's power first
+is a one-message decision, not a rebuild.
 
 ## Sources
 
-- Ethan's experiment and conclusions: Instagram side chat, 2026-12-06, 17:03–17:16 UTC.
-- Self-propagating AI, back burner on the plane: 2026-12-06, 17:00–17:01 UTC.
+- Earlier experiment and conclusions: discussion, 2026-12-06, 17:03–17:16 UTC.
 - Benevolent Skynet intention: 2026-12-06, 17:15–17:18 UTC.
 - Autonomy / sapience metrics: 2026-12-06, 17:19–17:22 UTC.
 - Robot-gun study: Kezins, Reynoso & Chua, LessWrong, 30 Nov 2026, verified
