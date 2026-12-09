@@ -1,5 +1,7 @@
 # Pragmatic reuse plan — from the old Python to the new custom model
 
+Attribution: vibe-coded with two AI models. The prior ERMM build (sovereign_mind.py v1.0-v3.8, memory_logger.py, file1.py, sovereign_core.py) and its after-action review were built with Gemini. This plan and the v2 scaffold were built with Muse, based on that Gemini work and on a full read-back of the prior code. The operator directed, reviewed, and decided what to keep as-is for prototyping.
+
 Plain-language version. Goal: a small custom PyTorch bicameral network, built from scratch, that actually learns, instead of two prompted LLMs pretending to be two brains.
 
 ## What the old code was, in one line each
