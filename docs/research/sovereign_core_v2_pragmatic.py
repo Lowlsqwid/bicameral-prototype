@@ -3,7 +3,7 @@
 # Reuses: tokenizer, loop shape, memory log format, hardware probe, sleep idea.
 # Fixes: positional encoding, dual lobes + cross-attention, sampling,
 #        batched sleep with weight backup, one memory path, safe hardware read.
-# NOT pushed to the GitHub repo. Design repo stays design-only until the operator says otherwise.
+# Research scaffold only, in docs/research/. Not in src/, not built or run as part of this repo.
 # Run on Windows after: Python 3.11/3.12, pip install torch (CUDA), torch.cuda.is_available() == True
 import os
 import json
