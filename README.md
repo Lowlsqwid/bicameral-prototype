@@ -1,8 +1,8 @@
 # Bicameral, bottom-up — a contained prototype
 
-**Vibe-coded with two AI models: Muse and Gemini.**
+**Citations: see [docs/research/citations.md](docs/research/citations.md) for the full bibliography.**
 
-The prior ERMM build (sovereign_mind.py v1.0-v3.8 and its after-action review) was built with Gemini. This repo — its design, its research notes, and its v2 scaffold — was built with Muse, based on that Gemini work. The operator directed, reviewed, and decided what to keep.
+Built with Muse (Meta, Muse Spark 1.3) and Gemini (Google), under the operator's direction. The prior ERMM build was built with Gemini; this repo's design, research notes, and v2 scaffold were built with Muse, based on that Gemini work. Full citations for both models, and for every published source used in the design, are in the bibliography above.
 
 **Status: design only. Nothing here is built, nothing here is run.**
 
