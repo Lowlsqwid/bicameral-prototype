@@ -1,5 +1,9 @@
 # Bicameral, bottom-up — a contained prototype
 
+**Vibe-coded with two AI models: Muse and Gemini.**
+
+The prior ERMM build (sovereign_mind.py v1.0-v3.8 and its after-action review) was built with Gemini. This repo — its design, its research notes, and its v2 scaffold — was built with Muse, based on that Gemini work. The operator directed, reviewed, and decided what to keep.
+
 **Status: design only. Nothing here is built, nothing here is run.**
 
 A benevolent self-propagating AI project, maintained by lowlsqwid — "a Skynet that won't kill humanity" — built bottom-up, so a takeover, if it happens, is organic, not a chatbot playing a character.
