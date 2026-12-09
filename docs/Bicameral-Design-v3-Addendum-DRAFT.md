@@ -61,6 +61,22 @@ not AI in themselves — they act like a transistor or PROM.
   In software, "hard-coded" is still a file the AI could edit — so the 4
   functions must live in the read-only runtime (see §3).
 
+  *Source, cited here where the mechanism is used, not in the standalone
+  bibliography: the band names and ranges above are the historically
+  pre-defined EEG frequency bands — delta, theta, alpha, beta, gamma — as
+  reviewed in Buzsáki, G., & Draguhn, A. (2004). Neuronal oscillations in
+  cortical networks. Science, 304(5679), 1926-1929.
+  https://doi.org/10.1126/science.1099745 ; and Newson, J. J., &
+  Thiagarajan, T. C. (2019). EEG frequency bands in psychiatric disorders:
+  a review of resting state studies. Frontiers in Human Neuroscience, 12,
+  521. https://doi.org/10.3389/fnhum.2018.00521 . The bands are a practical
+  shorthand, not discrete biological switches, and cutoffs vary by source
+  (for example delta 0.5-4 Hz, theta 4-8, alpha 8-13, beta 13-30, gamma
+  above 30). The numbers in this design are the design's own logical
+  mapping, not a claim about a specific EEG recording. The 60 Hz baseline
+  is not a brain band at all — it is the operator's choice, a logical tick
+  from input power, 60 times a second.*
+
 ## 3. The gate sits outside the network — dedicated authorisation file
 
 Concern recorded, 18:47–18:52 UTC (and earlier): once autonomous, the AI could
