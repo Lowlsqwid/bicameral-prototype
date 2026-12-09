@@ -17,6 +17,7 @@ One observable question: if two small systems with different jobs, different inf
 
 Full design: `docs/Bicameral-Bottom-Up-Design.md` (v1)
 V3 addendum, draft, not yet merged: `docs/Bicameral-Design-v3-Addendum-DRAFT.md`
+Prior execution, after-action review: `docs/research/after-action-review-ermm.md` — what a separate local prompt-based build (sovereign_mind.py v1.0-v3.8) actually did, and what it taught this design. Research only, no code from that build is included here.
 
 ## V3, in brief
 
