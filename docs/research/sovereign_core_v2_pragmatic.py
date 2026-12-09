@@ -1,0 +1,250 @@
+# sovereign_core_v2_pragmatic.py
+# Minimal, testable scaffold for the custom bicameral model.
+# Reuses: tokenizer, loop shape, memory log format, hardware probe, sleep idea.
+# Fixes: positional encoding, dual lobes + cross-attention, sampling,
+#        batched sleep with weight backup, one memory path, safe hardware read.
+# NOT pushed to the GitHub repo. Design repo stays design-only until the operator says otherwise.
+# Run on Windows after: Python 3.11/3.12, pip install torch (CUDA), torch.cuda.is_available() == True
+import os
+import json
+import math
+import shutil
+import datetime
+
+import torch
+import torch.nn as nn
+import torch.optim as optim
+import torch.nn.functional as F
+
+DEVICE = torch.device("cuda" if torch.cuda.is_available() else "cpu")
+WEIGHTS_PATH = "sovereign_weights_v2.pt"
+LOG_FILE = "sovereign_history.json"
+# One memory path. Writer and reader must agree on this, unlike v3.8 / memory_logger.
+MEMORY_PATH = LOG_FILE
+
+
+# --- Tokenizer: kept from sovereign_core.py, 82 chars ---
+class TokenizerEngine:
+    def __init__(self):
+        self.chars = " \nabcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789.,!?-:;()[]{}#_@'\""
+        self.vocab_size = len(self.chars)
+        self.char_to_idx = {ch: i for i, ch in enumerate(self.chars)}
+        self.idx_to_char = {i: ch for i, ch in enumerate(self.chars)}
+
+    def encode(self, text: str) -> torch.Tensor:
+        indices = [self.char_to_idx.get(ch, 0) for ch in text]
+        return torch.tensor(indices, dtype=torch.long, device=DEVICE).unsqueeze(0)
+
+    def decode(self, tensor: torch.Tensor) -> str:
+        indices = tensor.squeeze(0).tolist()
+        return "".join([self.idx_to_char.get(idx, "?") for idx in indices])
+
+
+# --- Positional encoding: the missing piece in v1. Gives the model a sense of order. ---
+class PositionalEncoding(nn.Module):
+    def __init__(self, d_model, max_len=512):
+        super().__init__()
+        pe = torch.zeros(max_len, d_model)
+        pos = torch.arange(0, max_len, dtype=torch.float).unsqueeze(1)
+        div = torch.exp(torch.arange(0, d_model, 2).float() * (-math.log(10000.0) / d_model))
+        pe[:, 0::2] = torch.sin(pos * div)
+        pe[:, 1::2] = torch.cos(pos * div)
+        self.register_buffer("pe", pe.unsqueeze(0))
+
+    def forward(self, x):
+        return x + self.pe[:, : x.size(1)]
+
+
+def _lobe(d_model=128, nhead=4, num_layers=2):
+    layer = nn.TransformerEncoderLayer(
+        d_model=d_model, nhead=nhead, dim_feedforward=256, batch_first=True
+    )
+    return nn.TransformerEncoder(layer, num_layers=num_layers)
+
+
+class BicameralModel(nn.Module):
+    """Two small lobes, not one big transformer.
+    RightLobeNet proposes (intuition / generator).
+    LeftLobeNet audits (critic). Cross-attention is how they listen to each other.
+    A dumb output head turns the combined state into next-character scores.
+    """
+
+    def __init__(self, vocab_size, d_model=128):
+        super().__init__()
+        self.d_model = d_model
+        self.embedding = nn.Embedding(vocab_size, d_model)
+        self.pos = PositionalEncoding(d_model)
+        self.right_lobe = _lobe(d_model=d_model)
+        self.left_lobe = _lobe(d_model=d_model)
+        # Cross-attention bridge: right queries, left answers.
+        self.bridge = nn.MultiheadAttention(d_model, num_heads=4, batch_first=True)
+        self.fc_out = nn.Linear(d_model, vocab_size)
+
+    def forward(self, src):
+        x = self.pos(self.embedding(src))
+        right = self.right_lobe(x)
+        left = self.left_lobe(x)
+        # Bridge: combine, so neither lobe decides alone.
+        bridged, _ = self.bridge(right, left, left)
+        combined = right + bridged
+        return self.fc_out(combined)
+
+
+tokenizer = TokenizerEngine()
+model = BicameralModel(vocab_size=tokenizer.vocab_size).to(DEVICE)
+optimizer = optim.AdamW(model.parameters(), lr=0.001)
+criterion = nn.CrossEntropyLoss()
+
+
+# --- Hardware probe: kept from file1.py, fixed so it never crashes the program ---
+def read_hardware():
+    """Return {'Used VRAM (MB)': ..., 'GPU Temperature': ...} or None if unavailable.
+    Runs only when called, never on import. No thresholds are enforced here;
+    reporting only. A gate, not this function, decides what to do with the numbers.
+    """
+    try:
+        import pynvml
+
+        pynvml.nvmlInit()
+        try:
+            handle = pynvml.nvmlDeviceGetHandleByIndex(0)
+            mem = pynvml.nvmlDeviceGetMemoryInfo(handle)
+            temp = pynvml.nvmlDeviceGetTemperature(handle, pynvml.NVML_TEMPERATURE_GPU)
+            return {
+                "Used VRAM (MB)": round(mem.used / (1024 * 1024), 2),
+                "GPU Temperature": round(float(temp), 2),
+            }
+        finally:
+            pynvml.nvmlShutdown()
+    except Exception:
+        return None
+
+
+# --- Generation: sampling, not greedy argmax ---
+def generate_text_response(prompt_text: str, max_gen_length=150, temperature=0.9, top_k=20) -> str:
+    model.eval()
+    input_tokens = tokenizer.encode(prompt_text)
+    generated = input_tokens.clone()
+    with torch.no_grad():
+        for _ in range(max_gen_length):
+            outputs = model(generated)
+            logits = outputs[:, -1, :] / max(temperature, 0.1)
+            # Top-k sampling: keep the k most likely characters, roll a weighted dice.
+            top_vals, top_idx = torch.topk(logits, k=min(top_k, logits.size(-1)))
+            probs = F.softmax(top_vals, dim=-1)
+            choice = torch.multinomial(probs, num_samples=1)
+            next_token = top_idx.gather(-1, choice)
+            generated = torch.cat((generated, next_token), dim=1)
+            if next_token.item() == tokenizer.char_to_idx.get("\n", 1):
+                break
+    return tokenizer.decode(generated[:, input_tokens.size(1):]).strip()
+
+
+# --- Memory: one file, one format, used by both generate and sleep ---
+def log_conversation_cycle(prompt: str, response: str):
+    history = []
+    if os.path.exists(MEMORY_PATH):
+        try:
+            with open(MEMORY_PATH, "r", encoding="utf-8") as f:
+                history = json.load(f)
+        except Exception:
+            history = []
+    history.append(
+        {"timestamp": str(datetime.datetime.now()), "prompt": prompt, "response": response}
+    )
+    with open(MEMORY_PATH, "w", encoding="utf-8") as f:
+        json.dump(history, f, indent=4)
+
+
+def load_history():
+    if not os.path.exists(MEMORY_PATH):
+        return []
+    try:
+        with open(MEMORY_PATH, "r", encoding="utf-8") as f:
+            return json.load(f)
+    except Exception:
+        return []
+
+
+# --- Sleep: batched, with a held-out check and a backup before overwriting weights ---
+def enter_pseudo_sleep_consolidation_cycle(epochs=5, batch_chars=256):
+    history = load_history()
+    if len(history) < 2:
+        print("[SLEEP]: Not enough history yet. Talk to the model first.")
+        return
+    text = ""
+    for entry in history[-10:]:
+        text += f"Prompt: {entry.get('prompt', '')} Response: {entry.get('response', '')}\n"
+    if len(text) < 50:
+        print("[SLEEP]: History too short to train on.")
+        return
+
+    tokens = tokenizer.encode(text).squeeze(0)
+    # Split: 90% train, 10% held out to check against. Stop if the check gets worse.
+    split = int(len(tokens) * 0.9)
+    train_tokens, val_tokens = tokens[:split], tokens[split:]
+
+    model.train()
+    best_val = None
+    for epoch in range(epochs):
+        total_loss = 0.0
+        batches = 0
+        # Train in chunks, not one giant sequence 50 times.
+        for start in range(0, len(train_tokens) - batch_chars, batch_chars):
+            chunk = train_tokens[start : start + batch_chars].unsqueeze(0)
+            inputs, targets = chunk[:, :-1], chunk[:, 1:]
+            optimizer.zero_grad()
+            outputs = model(inputs)
+            loss = criterion(outputs.view(-1, tokenizer.vocab_size), targets.view(-1))
+            loss.backward()
+            optimizer.step()
+            total_loss += loss.item()
+            batches += 1
+        # Held-out check.
+        with torch.no_grad():
+            model.eval()
+            v_in, v_tar = val_tokens[:-1].unsqueeze(0), val_tokens[1:].unsqueeze(0)
+            val_loss = criterion(
+                model(v_in).view(-1, tokenizer.vocab_size), v_tar.view(-1)
+            ).item()
+            model.train()
+        print(f"[SLEEP] epoch {epoch + 1}/{epochs} train loss {total_loss / max(batches, 1):.4f} val loss {val_loss:.4f}")
+        if best_val is not None and val_loss > best_val:
+            print("[SLEEP]: Held-out loss got worse, stopping early.")
+            break
+        best_val = val_loss
+
+    # Backup before overwriting. Never mutate weights without a way back.
+    if os.path.exists(WEIGHTS_PATH):
+        shutil.copyfile(WEIGHTS_PATH, WEIGHTS_PATH + ".bak")
+    torch.save(model.state_dict(), WEIGHTS_PATH)
+    print(f"[SLEEP]: Weights saved to {WEIGHTS_PATH}")
+
+
+if __name__ == "__main__":
+    if os.path.exists(WEIGHTS_PATH):
+        print(f"Loading weights from {WEIGHTS_PATH}...")
+        # weights_only=True: do not execute arbitrary code from a weights file.
+        model.load_state_dict(torch.load(WEIGHTS_PATH, map_location=DEVICE, weights_only=True))
+    else:
+        print("Fresh random weights. Talk first, sleep later.")
+        torch.save(model.state_dict(), WEIGHTS_PATH)
+
+    print("=== SOVEREIGN AI WORKSTATION v2 (pragmatic scaffold) ===")
+    print("Commands: exit | sleep | anything else = prompt")
+    hw = read_hardware()
+    if hw:
+        print(f"Hardware: {hw}")
+
+    while True:
+        user_input = input("\nEnter prompt: ")
+        cmd = user_input.strip().lower()
+        if cmd == "exit":
+            break
+        if cmd == "sleep":
+            enter_pseudo_sleep_consolidation_cycle()
+            continue
+        if user_input.strip():
+            output = generate_text_response(user_input)
+            print(f"\n[OUTPUT]:\n{output}")
+            log_conversation_cycle(user_input, output)
