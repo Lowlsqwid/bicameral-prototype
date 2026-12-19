@@ -45,3 +45,31 @@ Weights and corpora stay local; this repo carries code and notes.
 
 Attribution: scaffold and fixes drafted by Muse (Meta) under the
 operator's direction, from the operator's sovereign_core and AAR.
+
+## Later on 2026-12-18: v3, dialogue diet, identity seed
+
+- Training became batched (32 sequences per step, shuffled), with patience
+  early-stop and best-weight restore. Generation forbids newline for the
+  first 40 characters and wraps prompts in Prompt/Response format.
+- Book corpus sequence (Pride and Prejudice, Sherlock Holmes,
+  Frankenstein, Alice) then operator corpus: val loss 1.88, down from
+  2.17 before the books.
+- v3 (`src/sovereign_core_v3.py`): d_model 256, 4 layers per lobe,
+  8 heads, separate weights file. Combined corpus training
+  (`train_all`, four books plus operator corpus twice, 2,134,700 chars)
+  reached val loss 1.2490. Train/validation split shuffles 256-char
+  blocks before dividing, after a tail-split flaw was caught.
+- Dialogue corpus extracted from quoted speech in the books, reshaped
+  into Prompt/Response pairs: v1 3,698 pairs, val 0.9989.
+- Book pack 2 added (Dracula, Jane Eyre, Treasure Island, The Time
+  Machine, Heart of Darkness, Great Expectations). Dialogue v2 across
+  ten books: 10,094 pairs. Combined corpus 7,287,133 chars,
+  val loss 1.2140.
+- Identity seed (`docs/identity-seed.txt`, operator-approved) at 100
+  percent of diet collapsed all answers to seed lines; at 1.4 percent
+  it vanished; at 6.8 percent mixed into dialogue v2 it held:
+  "Who are you?" answers "I am ERMM, a small model learning to speak."
+  while other questions keep the dialogue voice. Mixed val loss 0.9398.
+- Icebreaker questions (`docs/icebreakers.txt`) used as prompt set.
+- Corpus files and weights remain local; only code, seed, prompts and
+  this record are pushed.

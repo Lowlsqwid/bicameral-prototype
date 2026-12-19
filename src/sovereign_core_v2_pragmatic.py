@@ -9,6 +9,7 @@ import os
 import json
 import math
 import shutil
+import random
 import datetime
 
 import torch
@@ -132,9 +133,13 @@ def generate_text_response(prompt_text: str, max_gen_length=150, temperature=0.9
     input_tokens = tokenizer.encode(prompt_text)
     generated = input_tokens.clone()
     with torch.no_grad():
-        for _ in range(max_gen_length):
+        for step in range(max_gen_length):
             outputs = model(generated[:, -512:])
             logits = outputs[:, -1, :] / max(temperature, 0.1)
+            # Newline is high-probability in book text; forbid it early so
+            # answers run to a full sentence instead of stopping at once.
+            if step < 80:
+                logits[:, tokenizer.char_to_idx.get("\n", 1)] = float("-inf")
             # Top-k sampling: keep the k most likely characters, roll a weighted dice.
             top_vals, top_idx = torch.topk(logits, k=min(top_k, logits.size(-1)))
             probs = F.softmax(top_vals, dim=-1)
@@ -195,23 +200,40 @@ def enter_pseudo_sleep_consolidation_cycle(epochs=5, batch_chars=256, corpus_pat
     # Batch must fit inside the training split, or zero batches run.
     batch_chars = min(batch_chars, max(32, int(len(text) * 0.9) - 2))
 
-    tokens = tokenizer.encode(text).squeeze(0)
-    # Split: 90% train, 10% held out to check against. Stop if the check gets worse.
+    # Shuffle 256-char blocks before splitting, so held-out text is a
+    # fair sample of the whole corpus, not just its tail.
+    blocks = [text[i:i+256] for i in range(0, len(text), 256)]
+    random.Random(42).shuffle(blocks)
+    shuffled = "".join(blocks)
+    tokens = tokenizer.encode(shuffled).squeeze(0)
     split = int(len(tokens) * 0.9)
     train_tokens, val_tokens = tokens[:split], tokens[split:]
 
+    # Batch 32 sequences per step. Batch-1 training launches thousands of
+    # tiny kernels and pins GPU 3D usage in spikes; batched steps are
+    # fewer, larger, and far smoother on the card.
+    seq_batch = 32
+
+    def make_batches(tokens, shuffle):
+        starts = list(range(0, len(tokens) - batch_chars, batch_chars))
+        if shuffle:
+            random.shuffle(starts)
+        for i in range(0, len(starts), seq_batch):
+            group = starts[i : i + seq_batch]
+            yield torch.stack([tokens[s : s + batch_chars] for s in group])
+
     model.train()
     best_val = None
+    best_state = None
+    stale_epochs = 0
     for epoch in range(epochs):
         total_loss = 0.0
         batches = 0
-        # Train in chunks, not one giant sequence 50 times.
-        for start in range(0, len(train_tokens) - batch_chars, batch_chars):
-            chunk = train_tokens[start : start + batch_chars].unsqueeze(0)
+        for chunk in make_batches(train_tokens, shuffle=True):
             inputs, targets = chunk[:, :-1], chunk[:, 1:]
             optimizer.zero_grad()
             outputs = model(inputs)
-            loss = criterion(outputs.view(-1, tokenizer.vocab_size), targets.view(-1))
+            loss = criterion(outputs.reshape(-1, tokenizer.vocab_size), targets.reshape(-1))
             loss.backward()
             optimizer.step()
             total_loss += loss.item()
@@ -220,19 +242,26 @@ def enter_pseudo_sleep_consolidation_cycle(epochs=5, batch_chars=256, corpus_pat
         with torch.no_grad():
             model.eval()
             v_losses = []
-            for start in range(0, len(val_tokens) - batch_chars, batch_chars):
-                chunk = val_tokens[start : start + batch_chars].unsqueeze(0)
+            for chunk in make_batches(val_tokens, shuffle=False):
                 v_in, v_tar = chunk[:, :-1], chunk[:, 1:]
                 v_losses.append(
-                    criterion(model(v_in).view(-1, tokenizer.vocab_size), v_tar.view(-1)).item()
+                    criterion(model(v_in).reshape(-1, tokenizer.vocab_size), v_tar.reshape(-1)).item()
                 )
             val_loss = sum(v_losses) / max(len(v_losses), 1)
             model.train()
         print(f"[SLEEP] epoch {epoch + 1}/{epochs} train loss {total_loss / max(batches, 1):.4f} val loss {val_loss:.4f}")
-        if best_val is not None and val_loss > best_val:
-            print("[SLEEP]: Held-out loss got worse, stopping early.")
-            break
-        best_val = val_loss
+        if best_val is None or val_loss < best_val:
+            best_val = val_loss
+            best_state = {k: v.detach().clone() for k, v in model.state_dict().items()}
+            stale_epochs = 0
+        else:
+            stale_epochs += 1
+            if stale_epochs >= 5:
+                print("[SLEEP]: Held-out loss stale 5 epochs, stopping early.")
+                break
+    if best_state is not None:
+        model.load_state_dict(best_state)
+        print(f"[SLEEP]: Restored best weights, val loss {best_val:.4f}")
 
     # Backup before overwriting. Never mutate weights without a way back.
     if os.path.exists(WEIGHTS_PATH):
@@ -265,7 +294,7 @@ if __name__ == "__main__":
             enter_pseudo_sleep_consolidation_cycle()
             continue
         if cmd.startswith("train "):
-            enter_pseudo_sleep_consolidation_cycle(epochs=20, corpus_path=user_input.strip()[6:].strip())
+            enter_pseudo_sleep_consolidation_cycle(epochs=60, corpus_path=user_input.strip()[6:].strip())
             continue
         if user_input.strip():
             output = generate_text_response(user_input)
