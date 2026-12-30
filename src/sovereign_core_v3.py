@@ -202,9 +202,11 @@ def enter_pseudo_sleep_consolidation_cycle(epochs=5, batch_chars=256, corpus_pat
     # Batch must fit inside the training split, or zero batches run.
     batch_chars = min(batch_chars, max(32, int(len(text) * 0.9) - 2))
 
-    # Shuffle 256-char blocks before splitting, so held-out text is a
-    # fair sample of the whole corpus, not just its tail.
-    blocks = [text[i:i+256] for i in range(0, len(text), 256)]
+    # Shuffle training blocks before splitting, so held-out text is a
+    # fair sample of the whole corpus, not just its tail. Block size
+    # matches batch_chars so Prompt/Response pairs stay intact longer
+    # when training at 512 chars.
+    blocks = [text[i:i + batch_chars] for i in range(0, len(text), batch_chars)]
     random.Random(42).shuffle(blocks)
     shuffled = "".join(blocks)
     tokens = tokenizer.encode(shuffled).squeeze(0)
